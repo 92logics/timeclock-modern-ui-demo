@@ -235,7 +235,25 @@
   }
   applyTheme(currentTheme(), false);
 
+
+  /* ---- scrollable table regions: keyboard focusable (WCAG 2.1.1) ---- */
+  function scrollRegions(){
+    document.querySelectorAll('.table-wrap').forEach(w => {
+      if (w.scrollWidth > w.clientWidth + 1) {
+        if (!w.hasAttribute('tabindex')) { w.setAttribute('tabindex', '0'); w.dataset.scrollTab = '1'; }
+        if (!w.hasAttribute('role') && !w.hasAttribute('aria-label') && !w.hasAttribute('aria-labelledby')) {
+          const t = w.querySelector('table'); const cap = t && (t.querySelector('caption')?.textContent.trim() || t.getAttribute('aria-label'));
+          w.setAttribute('role', 'region'); w.setAttribute('aria-label', cap || 'Table'); w.dataset.scrollRole = '1';
+        }
+      } else if (w.dataset.scrollTab) {
+        w.removeAttribute('tabindex'); delete w.dataset.scrollTab;
+        if (w.dataset.scrollRole) { w.removeAttribute('role'); w.removeAttribute('aria-label'); delete w.dataset.scrollRole; }
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    scrollRegions(); let srt; addEventListener('resize', () => { clearTimeout(srt); srt = setTimeout(scrollRegions, 150); }); document.addEventListener('click', () => setTimeout(scrollRegions, 50));
     themeSwitch();
     // the tab code writes the panel id into the URL hash, which makes the browser jump past the hero; stay at the top on first load
     if (!performance.getEntriesByType || performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') { window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); }
