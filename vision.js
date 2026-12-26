@@ -5,6 +5,7 @@
   const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#22d3ee';
 
   /* ---- particle network ---- */
+  const curAccent = () => getComputedStyle(document.body).getPropertyValue('--accent').trim() || accent;
   function particles(){
     const c = document.getElementById('fx'); if (!c || !c.getContext) return;
     const ctx = c.getContext('2d'); let w, h, pts = [], raf = null;
@@ -13,8 +14,8 @@
     function frame(){
       ctx.clearRect(0,0,w,h);
       for (const p of pts){ p.x += p.vx; p.y += p.vy; if (p.x<0||p.x>w) p.vx*=-1; if (p.y<0||p.y>h) p.vy*=-1; }
-      for (let i=0;i<pts.length;i++) for (let j=i+1;j<pts.length;j++){ const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.hypot(dx,dy); if (d<130){ ctx.globalAlpha = (1-d/130)*.35; ctx.strokeStyle = accent; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke(); } }
-      ctx.globalAlpha = .8; ctx.fillStyle = accent; for (const p of pts){ ctx.beginPath(); ctx.arc(p.x,p.y,1.4,0,Math.PI*2); ctx.fill(); }
+      for (let i=0;i<pts.length;i++) for (let j=i+1;j<pts.length;j++){ const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.hypot(dx,dy); if (d<130){ ctx.globalAlpha = (1-d/130)*.35; ctx.strokeStyle = curAccent(); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke(); } }
+      ctx.globalAlpha = .8; ctx.fillStyle = curAccent(); for (const p of pts){ ctx.beginPath(); ctx.arc(p.x,p.y,1.4,0,Math.PI*2); ctx.fill(); }
       ctx.globalAlpha = 1;
       if (!reduce) raf = requestAnimationFrame(frame);
     }
@@ -59,6 +60,9 @@
     const count = int && pct == null;
     if (dec) pct = Math.min(100, parseFloat(txt) / 5 * 100);
     const status = pct == null && !money && !count;
+    // money: show the formatted amount inside the ring (compact for large sums, e.g. $48.2k)
+    let moneyTxt = '';
+    if (money) { const v = parseFloat(money[1].replace(/,/g, '')); moneyTxt = v >= 10000 ? '$' + (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : txt; }
     const good = /up to date|paid|ok/i.test(txt);
     const d = document.createElement('div'); d.className = 'dial'; d.setAttribute('aria-hidden', 'true');
     const id = 'dialGrad';
@@ -66,8 +70,10 @@
       '<circle class="ticks" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0.5 3.66"/>' +
       '<circle class="trk" cx="60" cy="60" r="42" pathLength="100"/>' +
       (pct != null ? '<circle class="val" cx="60" cy="60" r="42" pathLength="100"/>' : status ? '<circle class="val" cx="60" cy="60" r="42" pathLength="100" stroke-dasharray="' + (good ? '75' : '40') + ' 100"' + (good ? ' style="stroke:#5ee6a0"' : ' style="stroke:#ffd166"') + '/>' : '<circle class="val spin" cx="60" cy="60" r="42" pathLength="100" stroke-dasharray="18 82"/>') + '</svg>' +
-      '<span class="in">' + (pct != null ? Math.round(pct) + '%' : count ? esc(txt) : status ? (good ? '✓' : '!') : 'LIVE') + '</span>';
+      '<span class="in">' + (pct != null ? Math.round(pct) + '%' : count ? esc(txt) : money ? esc(moneyTxt) : status ? (good ? '✓' : '!') : 'LIVE') + '</span>';
     stat.insertBefore(d, stat.firstChild); stat.classList.add('dialed'); if (status) stat.classList.add('status-dial');
+    // count and money dials: the value sits inside the ring, so only the label stays below (kept for screen readers)
+    if (count) stat.classList.add('count-dial'); if (money) { stat.classList.add('money-dial'); if (moneyTxt.length > 6) d.classList.add('long'); }
     if (pct != null){ const v = d.querySelector('.val'); requestAnimationFrame(() => requestAnimationFrame(() => { v.style.strokeDasharray = (pct*0.75).toFixed(1) + ' 100'; })); if (reduce) v.style.strokeDasharray = (pct*0.75).toFixed(1) + ' 100'; }
   }
   function dials(){ document.querySelectorAll('.stat').forEach(dialFor); }
@@ -127,7 +133,15 @@
     document.body.appendChild(wrap);
     botMsg = wrap.querySelector('#botMsg'); botCard = wrap.querySelector('#botCard');
     const btn = wrap.querySelector('#botBtn');
-    const setOpen = (o) => { botCard.hidden = !o; btn.setAttribute('aria-expanded', o ? 'true' : 'false'); btn.setAttribute('aria-label', o ? 'Close AI assistant' : 'Open AI assistant'); };
+    const setOpen = (o) => {
+      botCard.hidden = !o; btn.setAttribute('aria-expanded', o ? 'true' : 'false'); btn.setAttribute('aria-label', o ? 'Close AI assistant' : 'Open AI assistant');
+      // docked layout: desktop side panel pushes content left, mobile bottom sheet adds padding below, so the card never covers content
+      wrap.classList.toggle('open', o); document.body.classList.toggle('bot-open', o);
+      if (o) requestAnimationFrame(measure);
+    };
+    const measure = () => { document.documentElement.style.setProperty('--bot-sheet-h', wrap.classList.contains('open') ? Math.ceil(wrap.getBoundingClientRect().height) + 'px' : '0px'); };
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(wrap);
+    addEventListener('resize', measure);
     btn.addEventListener('click', () => { const o = botCard.hidden; setOpen(o); if (o && !botMsg.textContent) type(GREET[DEMO] || 'Hi, I\'m the 92 Logics assistant.'); });
     wrap.querySelector('#botClose').addEventListener('click', () => { setOpen(false); btn.focus(); });
     wrap.addEventListener('keydown', e => { if (e.key === 'Escape' && !botCard.hidden) { setOpen(false); btn.focus(); } });
@@ -176,7 +190,53 @@
     fix();
   }
 
+
+  /* ---- theme switcher: 2050 Neon / Executive Light / Nordic Minimal / Warm Pro ---- */
+  const THEMES = [['neon', '2050 Neon'], ['light', 'Executive Light'], ['nordic', 'Nordic Minimal'], ['warm', 'Warm Pro']];
+  const THEME_DEFAULT = {
+    'timeclock-modern-ui-demo': 'neon', 'courier-client-portal-demo': 'light', 'document-review-modern-ui-demo': 'nordic',
+    'client-progress-portal-demo': 'light', 'safety-incident-portal-demo': 'nordic', 'course-evaluation-survey-demo': 'light',
+    'invoicing-web-companion-demo': 'warm', 'distributor-ordering-portal-demo': 'neon',
+  };
+  const THEME_KEY = '92logics-demo-theme';
+  const validTheme = t => THEMES.some(x => x[0] === t);
+  function currentTheme(){
+    let q = null; try { q = new URLSearchParams(location.search).get('theme'); } catch (e) {}
+    if (validTheme(q)) return q;
+    let sv = null; try { sv = localStorage.getItem(THEME_KEY); } catch (e) {}
+    if (validTheme(sv)) return sv;
+    return THEME_DEFAULT[DEMO] || 'neon';
+  }
+  function applyTheme(t, save){
+    document.documentElement.setAttribute('data-theme', t);
+    if (save) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} }
+    document.querySelectorAll('.theme-switch [data-theme]').forEach(b => { b.setAttribute('aria-checked', b.dataset.theme === t ? 'true' : 'false'); b.tabIndex = b.dataset.theme === t ? 0 : -1; });
+    const a = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+    if (!a) return;
+    document.querySelectorAll('.bot-avatar svg [stroke]').forEach(el => { if (el.getAttribute('stroke') !== 'none') el.setAttribute('stroke', a); });
+    document.querySelectorAll('.bot-avatar svg circle[fill]:not(.core)').forEach(el => el.setAttribute('fill', a));
+    document.querySelectorAll('.bot-avatar svg rect[fill]').forEach(el => { const f = el.getAttribute('fill'); if (f !== '#0d1430' && f !== '#050814') el.setAttribute('fill', a); });
+    document.querySelectorAll('.dial linearGradient stop:first-child').forEach(el => el.setAttribute('stop-color', a));
+  }
+  function themeSwitch(){
+    const bar = document.querySelector('.top-in'); if (!bar) return;
+    const g = document.createElement('div'); g.className = 'theme-switch'; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'Colour theme');
+    g.innerHTML = '<span class="ts-label" aria-hidden="true">Theme</span>' + THEMES.map(([id, name]) => '<button type="button" role="radio" data-theme="' + id + '" aria-checked="false" aria-label="' + name + '" title="' + name + '"><span class="sw sw-' + id + '" aria-hidden="true"></span></button>').join('');
+    bar.appendChild(g);
+    const btns = Array.from(g.querySelectorAll('button'));
+    btns.forEach((b, i) => {
+      b.addEventListener('click', () => applyTheme(b.dataset.theme, true));
+      b.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return; e.preventDefault(); const n = btns[(i + d + btns.length) % btns.length]; n.focus(); applyTheme(n.dataset.theme, true);
+      });
+    });
+    applyTheme(currentTheme(), false);
+  }
+  applyTheme(currentTheme(), false);
+
   document.addEventListener('DOMContentLoaded', () => {
+    themeSwitch();
     // the tab code writes the panel id into the URL hash, which makes the browser jump past the hero; stay at the top on first load
     if (!performance.getEntriesByType || performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') { window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); }
     hud(); particles();
