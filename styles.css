@@ -284,3 +284,10 @@ tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
 
 .stat.status-dial .n{font-size:1.05rem}
 .dial .in{font-size:.95rem}
+/* compact quote-cart table so every column fits in the split layout */
+#cartRows td, #cartRows ~ * { }
+.table-wrap:has(#cartRows) th, .table-wrap:has(#cartRows) td{padding:.5rem .35rem}
+.table-wrap:has(#cartRows) td:first-child{padding-left:.5rem}
+button.icon-btn{padding:.25rem .5rem;line-height:1.2}
+/* quote cart: give the table the full row so no column is cut off */
+body[data-demo="distributor-ordering-portal-demo"] #cart .split{grid-template-columns:minmax(0,1fr)}
