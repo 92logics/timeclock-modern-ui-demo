@@ -52,11 +52,12 @@
     if (stat.querySelector('.dial')) return;
     const n = stat.querySelector('.n'); if (!n) return;
     const txt = n.textContent.trim(); let pct = null;
-    const pm = txt.match(/^(\d+(?:\.\d+)?)%$/); const money = txt.match(/^\$([\d,]+(?:\.\d+)?)$/); const int = txt.match(/^\d+$/);
+    const pm = txt.match(/^(\d+(?:\.\d+)?)%$/); const money = txt.match(/^\$([\d,]+(?:\.\d+)?)$/); const int = txt.match(/^\d+$/); const dec = txt.match(/^\d+\.\d+$/);
     if (pm) pct = Math.min(100, parseFloat(pm[1]));
     else if (money) pct = null;
     else if (int) pct = null;
     const count = int && pct == null;
+    if (dec) pct = Math.min(100, parseFloat(txt) / 5 * 100);
     const status = pct == null && !money && !count;
     const good = /up to date|paid|ok/i.test(txt);
     const d = document.createElement('div'); d.className = 'dial'; d.setAttribute('aria-hidden', 'true');
