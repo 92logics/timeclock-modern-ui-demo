@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modern Time Clock & Timesheets — concept demo by 92 Logics</title>
+<meta name="description" content="Employee clock-in/out, manager timesheet review and an AI check for missed clock-outs. Concept demo by 92 Logics. Example data only.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="concept-banner" role="note"><strong>Concept:</strong> modernised replacement for a legacy WebForms screen</div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./"><span class="logo" aria-hidden="true">⏱</span><span>Time Clock <small>concept demo</small></span></a>
+    <div class="tabs" role="tablist" aria-label="Demo screens">
+      <button type="button" role="tab" id="tab-clock" aria-controls="clock" aria-selected="true" tabindex="0">Employee clock</button>
+      <button type="button" role="tab" id="tab-review" aria-controls="review" aria-selected="false" tabindex="-1">Manager review</button>
+      <button type="button" role="tab" id="tab-ai" aria-controls="ai" aria-selected="false" tabindex="-1">AI check</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap page-head">
+    <div>
+      <h1>Time clock and timesheets, modernised</h1>
+      <p class="lead">A responsive employee clock, a manager review screen and an AI check that flags missed clock-outs.</p>
+    </div>
+    <span class="chip" title="All names, numbers and records on this page are made up">Example data</span>
+  </div>
+<section class="wrap panel" role="tabpanel" id="clock" aria-labelledby="tab-clock" >
+
+<div class="grid split">
+  <div class="card">
+    <h2>Employee clock</h2>
+    <label for="emp">Employee</label>
+    <select id="emp"></select>
+    <div class="clock" id="clockNow" aria-live="off">--:--:--</div>
+    <p class="status-line" id="clockStatus" role="status">Loading…</p>
+    <button type="button" class="primary big" id="clockBtn">Clock in</button>
+    <p class="small muted" style="margin-top:.6rem">Punches are recorded in this page only (example data).</p>
+  </div>
+  <div class="card">
+    <h2>Today's punches <span class="chip">Example data</span></h2>
+    <div class="table-wrap"><table>
+      <caption class="sr-only">Punches recorded today</caption>
+      <thead><tr><th scope="col">Employee</th><th scope="col">In</th><th scope="col">Out</th><th scope="col">Hours</th></tr></thead>
+      <tbody id="punchRows"></tbody>
+    </table></div>
+  </div>
+</div>
+
+</section>
+<section class="wrap panel" role="tabpanel" id="review" aria-labelledby="tab-review"  hidden>
+
+<div class="card">
+  <div class="page-head"><h2>Manager timesheet review — pay period 14–20 Dec 2026</h2><span class="chip">Example data</span></div>
+  <div class="row" style="margin-bottom:.75rem">
+    <label for="flt" style="margin:0">Show</label>
+    <select id="flt" style="width:auto"><option value="all">All entries</option><option value="pending">Pending only</option><option value="flag">Flagged only</option></select>
+    <button type="button" class="small" id="approveAll">Approve all unflagged</button>
+  </div>
+  <div class="table-wrap"><table>
+    <caption class="sr-only">Timesheet entries for review</caption>
+    <thead><tr><th scope="col">Employee</th><th scope="col">Date</th><th scope="col">In</th><th scope="col">Out</th><th scope="col">Hours</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+    <tbody id="tsRows"></tbody>
+  </table></div>
+  <p class="small muted" id="tsSummary" role="status"></p>
+</div>
+
+</section>
+<section class="wrap panel" role="tabpanel" id="ai" aria-labelledby="tab-ai"  hidden>
+
+<div class="grid split">
+  <div class="card ai">
+    <h2><span class="ai-tag">✦ AI check</span> Pay-period review</h2>
+    <p>The check reviews every punch in the period and flags entries a manager should look at before payroll.</p>
+    <button type="button" class="primary" id="runAi">Run AI check</button>
+    <div id="aiOut" aria-live="polite" style="margin-top:.8rem"></div>
+    <p class="ai-note">Simulated with simple rules in the browser: missing clock-out, shift longer than 12 hours, very short shift, clock-in before 05:00, overlapping punches. A real version would learn normal patterns per employee.</p>
+  </div>
+  <div class="card">
+    <h2>Rules used</h2>
+    <ul>
+      <li><strong>Missed clock-out:</strong> a clock-in with no clock-out on the same day.</li>
+      <li><strong>Long shift:</strong> more than 12 hours between in and out.</li>
+      <li><strong>Short shift:</strong> less than 1 hour.</li>
+      <li><strong>Unusual time:</strong> clock-in before 05:00.</li>
+    </ul>
+    <p class="small muted">Each flag comes with a suggested fix that the manager can accept or ignore.</p>
+  </div>
+</div>
+
+</section>
+</main>
+<footer class="foot">
+  <p>Concept demo by 92 Logics — <a href="https://www.92logics.com">https://www.92logics.com</a></p>
+  <p class="small">Independent concept with fictional example data. Not affiliated with, and not based on the screens, code or data of, any existing product.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
